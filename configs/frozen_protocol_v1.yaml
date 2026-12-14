@@ -1,0 +1,35 @@
+# 冻结协议配置（v1.0 — FROZEN on 2026-11-29）
+# 严禁在读取最终测试集结果后修改本文件任何阈值或容差参数。
+
+protocol:
+  version: "1.0-frozen"
+  frozen_date: "2026-11-29"
+  thresholds_frozen: true
+  t_mask:
+    iou_threshold: 0.75
+    empty_max_fp_pixels: 250
+    empty_max_fp_area_m2: 22.5
+    boundary_tolerance_px: 2
+    include_boundary_f1_in_acceptance: false
+  t_area:
+    area_abs_tol_m2: 50.0
+    area_rel_tol: 0.10
+    coverage_abs_tol_ratio: 0.02
+    near_zero_area_threshold_m2: 50.0
+    expected_label_semantic: "footprint"
+    allow_pixel_resolution_fallback: true
+  calibration:
+    primary_mode: "cp_delta20"
+    ablation_modes: ["raw_empirical", "cp_delta20", "cp_delta10"]
+    primary_alpha: 0.10
+    secondary_alpha: 0.15
+  budget:
+    pareto_esc_targets: [0.10, 0.15, 0.20, 0.25, 0.35]
+    max_segmentation_calls_mvp: 2
+    max_segmentation_calls_with_tta3: 5
+    max_request_cost_sec: 30.0
+    primary_cost_metric: "gpu_inference_plus_evidence_ms"
+    secondary_cost_metrics: ["pure_gpu_inference_ms", "end_to_end_with_io_ms", "segmentation_calls"]
+  reserved_test_sets_untouched:
+    - "inria_aerial/test (2997 tiles, 37 parent orthophotos)"
+    - "whu_building/test (2416 tiles)"

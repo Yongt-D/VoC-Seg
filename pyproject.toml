@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voc-seg"
+version = "1.0.0"
+description = "The Value of Computation for Risk-Controlled Image Segmentation"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Yongtao Deng", email = "d240201009@stu.cqupt.edu.cn"},
+    {name = "Dajiang Lei", email = "leidj@cqupt.edu.cn"},
+    {name = "Liping Zhang", email = "zhanglp@cqupt.edu.cn"},
+    {name = "Jiaxin Li", email = "lijiaxin203@mails.ucas.ac.cn"},
+    {name = "Weisheng Li", email = "liws@cqupt.edu.cn"},
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "torch>=2.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+geo = ["rasterio>=1.3"]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

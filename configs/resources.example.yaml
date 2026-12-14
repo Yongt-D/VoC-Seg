@@ -1,0 +1,68 @@
+# 可配置资源与实验模板（严禁写入机器专属绝对路径）
+# 所有相对路径默认相对于本配置文件所在目录，或通过 CLI 参数 --base-dir 显式覆盖。
+# 未提供的真实资源必须保持 null，系统会显式标记为缺失，绝不填充虚构路径或默认分辨率。
+
+project:
+  name: building_task_risk_budget_agent
+  run_id: null                     # 例如: m0_real_20261201_01（每次实验独立，避免覆盖）
+  experiment_kind: real            # real | synthetic_logic_check（合成校验严禁混入 real）
+
+protocol:
+  thresholds_frozen: false         # 真实用途与开发证据登记前必须保持 false
+  t_mask:
+    iou_threshold: null            # 待登记，例如 0.70（未冻结时仅报告连续 IoU）
+    empty_max_fp_pixels: null      # 真实空场景允许的最大误报像素数
+    empty_max_fp_area_m2: null     # 可选：真实空场景允许的最大误报面积（m^2）
+    boundary_tolerance_px: 2       # Boundary F1 固定容差（像素）
+    include_boundary_f1_in_acceptance: false
+  t_area:
+    area_abs_tol_m2: null          # 混合容差 \epsilon_abs（m^2）
+    area_rel_tol: null             # 混合容差 \epsilon_rel（比例，例如 0.10 表示 10%）
+    coverage_abs_tol_ratio: null   # 覆盖率绝对容差（比例，例如 0.02 表示 2 个百分点）
+    near_zero_area_threshold_m2: 25.0
+    expected_label_semantic: null  # rooftop | footprint（禁止未知时静默混用）
+    allow_pixel_resolution_fallback: false  # 仅当明确记录无 CRS 时的已核实分辨率来源才可开启
+  budget:
+    risk_tolerance_alpha: null     # 预注册错误容忍度 \alpha
+    avg_cost_budget_sec: null      # 预注册平均成本预算 B（秒）
+    max_actions_per_request: 2     # MVP 默认：初始模型 + 最多 1 次替代模型
+    max_segmentation_calls: 2
+    max_request_cost_sec: 30.0     # 单请求硬上限（需按真实模型实测后标定）
+
+resources:
+  # 任务请求清单（JSONL，严禁包含任何真值路径或真实指标）
+  task_manifest: null
+  # 独立离线真值清单（JSONL，仅由 evaluate 独立入口读取，run 入口不读取）
+  gt_manifest: null
+  # 空间分组与数据角色划分清单（fit / select / calibrate / test）
+  spatial_split_manifest: null
+  # 可选：离线动作缓存清单（由 ActionReplayStore 按行动顺序隔离暴露）
+  replay_cache_manifest: null
+
+models:
+  initial:
+    model_id: null                 # 例如: unet_r34_frozen_v1
+    adapter_type: null             # file_backed | torch_callable
+    weights_path: null             # 相对 base_dir 的路径或外部显式注入路径
+    entrypoint: null               # torch_callable 时为 module.path:factory_fn
+    probability_available: null    # true | false（严禁用硬掩膜冒充概率）
+    threshold: 0.5
+    label_semantic: null           # rooftop | footprint
+    input_spec:
+      bands: null                  # 例如: ["R", "G", "B"]
+      normalization: null
+      tile_size: null
+    device: auto                   # auto | cpu | cuda:0
+  alternative:
+    model_id: null
+    adapter_type: null
+    weights_path: null
+    entrypoint: null
+    probability_available: null
+    threshold: 0.5
+    label_semantic: null
+    input_spec:
+      bands: null
+      normalization: null
+      tile_size: null
+    device: auto

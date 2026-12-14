@@ -1,0 +1,68 @@
+# Frozen TPAMI Protocol v2.0 (Locked prior to M2 test-set unlock)
+protocol_version: "2.0-tpami-frozen"
+frozen_date: "2026-11-30"
+thresholds_frozen: true
+
+acceptance_thresholds:
+  t_mask:
+    iou_threshold: 0.75
+    empty_max_fp_pixels: 250
+    empty_max_fp_area_m2: 22.5
+    boundary_tolerance_px: 2
+    include_boundary_f1_in_acceptance: false
+  t_area:
+    area_abs_tol_m2: 50.0
+    area_rel_tol: 0.10
+    coverage_abs_tol_ratio: 0.02
+    near_zero_area_threshold_m2: 50.0
+    expected_label_semantic: "footprint"
+    allow_pixel_resolution_fallback: false
+  joint:
+    require_both_mask_and_area: true
+
+risk_and_calibration:
+  inria_alphas: [0.10, 0.15]
+  whu_alphas: [0.05, 0.10]
+  primary_calibration: "ltt_unified_delta20"
+  ablation_calibrations: ["cp_5offset_delta20", "raw_empirical"]
+  kkt_dual_threshold_formula: "(1 - alpha)^2"
+  use_gap_option_payoff: true
+  claim_cross_city_guarantee: false
+
+model_pool:
+  inria_8arch:
+    - meta_segnet_inria
+    - fcn_inria
+    - segnet_inria
+    - panet_inria
+    - deeplabv3plus_inria
+    - swin_inria
+    - transunet_inria
+    - halora_fpn_ema_inria
+  inria_tta_models:
+    - meta_segnet_inria
+    - segnet_inria
+    - deeplabv3plus_inria
+    - swin_inria
+  whu_5arch:
+    - meta_segnet_whu
+    - segnet_whu
+    - deeplabv3plus_whu
+    - swin_whu
+    - halora_fpn_ema_whu
+  excluded_with_reason:
+    sam_building: "val20_iou=0.3913, gpu_ms=546.4ms (frozen random encoder in checkpoint)"
+
+cost_accounting:
+  primary_cost_basis: "pure_gpu_ms + uniform_optimized_evidence_ms"
+  verification_actions: ["verify_2x_hflip", "verify_4x_dihedral"]
+  max_segmentation_calls_kpool: 5
+  decouple_single_read_io: true
+
+m2_splits:
+  inria_fit_groups: 13
+  inria_cal_groups: 5
+  inria_test_untouched_tiles: 2997
+  inria_test_untouched_groups: 37
+  whu_test_untouched_tiles: 2416
+  mass_test_untouched_tiles: 40
