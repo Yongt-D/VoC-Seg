@@ -1,20 +1,20 @@
-"""Round-6 Pure-CPU Audits on Existing MSD & Cityscapes Feature Caches (Zero Leakage).
+"""Extended CPU Benchmarks on MSD MRI and Cityscapes Feature Caches.
 
-Runs three targeted audits addressing major peer-review questions:
-  Audit 1 (MSD Strong Domain-CNN Top Tier):
+Runs three controlled experiments:
+  Experiment 1 (MSD Strong Domain-CNN Top Tier):
     Evaluates FastLightUNet/SegNetLite -> MidResASPP (3.96M, 2.67ms, 0.863 3D Dice, highest-accuracy
-    in-domain CNN) under exact Table IV-A patient-disjoint Block-Betting LTT (200 patients, B_cal=125,
-    250 splits, alpha=0.10, delta=0.05) + Exhaustive MidResASPP calibrator audit & stacked-3D Patient-LTT.
-  Audit 2 (Theorem 1(1) balanced_subsample Cross-Branch Probability-Scale Audit):
-    Compares 4 fit-locked tree predictor calibration modes across Cityscapes (SegNet/MidRes -> DINOv3-L)
+    in-domain CNN) under patient-disjoint Block-Betting LTT (200 patients, B_cal=125,
+    250 splits, alpha=0.10, delta=0.05) + Exhaustive MidResASPP calibrator comparison & stacked-3D Patient-LTT.
+  Experiment 2 (Theorem 1(1) balanced_subsample Cross-Branch Calibration Comparison):
+    Compares 4 fit-set tree predictor calibration modes across Cityscapes (SegNet/MidRes -> DINOv3-L)
     and MSD MRI (SegNet/LightU -> DINOv3-L & SegNet -> MidResASPP):
       (a) Balanced-ET (raw class_weight='balanced_subsample')
       (b) Balanced-ET + Exact Bayes Prior-Odds Inverse (psi_a^{-1} using fit base rate pi_a^fit)
       (c) Balanced-ET + OOF Platt Scaling (2-param logistic fitted on D_fit 4-fold OOF logits)
       (d) Unweighted-ET (class_weight=None, native Bayes posterior scale)
     Reports both branch probability distortion (mean bias, Tail-ECE) and downstream certified yield S.
-  Audit 3 (Continuous Bounded-Loss Selective Risk Control: E[l_pi | Acc] <= alpha_cont):
-    Implements Theorem 1 + Proposition 5 directly for bounded continuous losses l in [0, 1]:
+  Experiment 3 (Continuous Bounded-Loss Selective Risk Control: E[l_pi | Acc] <= alpha_cont):
+    Implements Theorem 1 + Proposition 3 directly for bounded continuous losses l in [0, 1]:
       - MSD MRI (200 patients, B_cal=125, delta=0.05):
           l_mask = 1 - IoU_WT (empty slices: min(1, FP_mm2 / 150))
           l_area = min(1, |dA_WT| / (200 + 0.50 * A_gt))
@@ -153,7 +153,7 @@ def compute_fpltt_tau_on_fit(
     delta: float,
     esc_q: float = 0.20,
     n_boot: int = 200,
-    seed: int = 202612,
+    seed: int = 42,
     continuous_loss: bool = False,
 ) -> Dict[str, Any]:
     """Strictly D_fit-only Self-Consistent Fixed-Point LTT (FP-LTT)."""
@@ -204,7 +204,7 @@ def eval_block_betting_250(
     delta: float,
     m_max: float,
     n_splits: int = 250,
-    seed: int = 202608,
+    seed: int = 100,
 ) -> Dict[str, Any]:
     gr = select_fit_locked_wb_grid(fit_sc, n_cal_blocks=b_cal, alpha=alpha, delta=delta)
     n_blk = len(ub_indices)
@@ -548,7 +548,7 @@ def run_continuous_loss_audit(
                 fit_sc, sdu, lu, 1.0 - lu,
                 ub_idx, b_cal=b_cal, alpha=alpha, delta=delta, m_max=m_max,
             )
-            # Behavioral audit on canonical split (val_cal -> test) for CD_CAV_FP
+            # Behavioral summary on canonical split (val_cal -> test) for CD_CAV_FP
             if rn == "CD_CAV_FP" and near_miss_fn is not None:
                 n_c = len(q0_c)
                 blk_c = blk_unseen[:n_c]
@@ -595,9 +595,9 @@ def main() -> None:
     results: Dict[str, Any] = {}
 
     # =========================================================================
-    # AUDIT 1: MSD Strong Domain-CNN Top Tier (-> MidResASPP)
+    # Experiment 1: MSD Strong Domain-CNN Top Tier (-> MidResASPP)
     # =========================================================================
-    print("=== AUDIT 1: MSD Strong Domain-CNN Top Tier (-> MidResASPP) ===", flush=True)
+    print("=== Experiment 1: MSD Strong Domain-CNN Top Tier (-> MidResASPP) ===", flush=True)
     a1: Dict[str, Any] = {}
     for m0_name in ("msd_fast_light_unet", "msd_segnet_lite"):
         for task, yk in (("T_mask", "Y_mask"), ("T_area", "Y_area")):
@@ -610,14 +610,14 @@ def main() -> None:
                   f"AccG={ms['AccGain']['mean_S']:.3f} ToE={ms['TrustOrEscalate']['mean_S']:.3f} "
                   f"CSD={ms['CSD']['mean_S']:.3f} CDCAV={ms['CD_CAV_FP']['mean_S']:.3f} "
                   f"(viol={ms['CD_CAV_FP']['viol_250']}/250, AUROC m0={r['diag']['m0_auroc']:.3f} vs Mid={r['diag']['m1_auroc']:.3f})", flush=True)
-    results["audit1_msd_strong_cnn_top_tier"] = a1
+    results["exp1_msd_strong_cnn_top_tier"] = a1
 
     # =========================================================================
-    # AUDIT 2: Theorem 1(1) balanced_subsample Cross-Branch Probability-Scale Audit
+    # Experiment 2: Theorem 1(1) balanced_subsample Cross-Branch Calibration
     # =========================================================================
-    print("\n=== AUDIT 2: balanced_subsample Cross-Branch Scale Audit ===", flush=True)
+    print("\n=== Experiment 2: balanced_subsample Cross-Branch Calibration ===", flush=True)
     a2: Dict[str, Any] = {}
-    audit2_specs = [
+    exp2_specs = [
         ("CS_SegNet_DINO_Tmask", cs_d, "cs_segnet_lite", "cs_dinov3_vitl_halora", "Y_mask", cs_blk_fit, cs_blk_u, 95, 0.10, 0.10),
         ("CS_SegNet_DINO_Tarea", cs_d, "cs_segnet_lite", "cs_dinov3_vitl_halora", "Y_area", cs_blk_fit, cs_blk_u, 95, 0.10, 0.10),
         ("CS_MidRes_DINO_Tmask", cs_d, "cs_mid_resaspp", "cs_dinov3_vitl_halora", "Y_mask", cs_blk_fit, cs_blk_u, 95, 0.10, 0.10),
@@ -627,7 +627,7 @@ def main() -> None:
         ("MSD_LightU_DINO_Tmask", msd, "msd_fast_light_unet", "msd_dinov3_vitl_halora", "Y_mask", msd_blk_fit, msd_blk_u, 125, 0.10, 0.05),
         ("MSD_LightU_DINO_Tarea", msd, "msd_fast_light_unet", "msd_dinov3_vitl_halora", "Y_area", msd_blk_fit, msd_blk_u, 125, 0.10, 0.05),
     ]
-    for tag, dom, m0n, m1n, yk, bf, bu, bcal, alp, dlt in audit2_specs:
+    for tag, dom, m0n, m1n, yk, bf, bu, bcal, alp, dlt in exp2_specs:
         a2[tag] = {}
         line_parts = []
         for mode in ("balanced_raw", "balanced_prior_inv", "balanced_platt", "unweighted_none"):
@@ -641,12 +641,12 @@ def main() -> None:
                 f"bias={d['m0_bias']:+.2f}/{d['m1_bias']:+.2f},AccG={ms['AccGain']['mean_S']:.3f})"
             )
         print(f"  {tag} | " + " | ".join(line_parts), flush=True)
-    results["audit2_balanced_subsample_scale_shift"] = a2
+    results["exp2_balanced_subsample_scale_shift"] = a2
 
     # =========================================================================
-    # AUDIT 3: Continuous Bounded-Loss Selective Risk Control E[l_pi | Acc] <= alpha_cont
+    # Experiment 3: Continuous Bounded-Loss Selective Risk Control
     # =========================================================================
-    print("\n=== AUDIT 3: Continuous Bounded-Loss Selective Risk Control ===", flush=True)
+    print("\n=== Experiment 3: Continuous Bounded-Loss Selective Risk Control ===", flush=True)
     def msd_l_mask(sp_d):
         empty = sp_d["wt_gt_mm2"] < 1e-6
         l_ne = np.clip(1.0 - sp_d["wt_iou"], 0.0, 1.0)
@@ -696,10 +696,10 @@ def main() -> None:
                   f"AccG={ms['AccGain']['mean_S']:.3f} CSD={ms['CSD']['mean_S']:.3f} "
                   f"CDCAV_FP={ms['CD_CAV_FP']['mean_S']:.3f}(Cov={ms['CD_CAV_FP']['mean_Cov']:.3f},R={ms['CD_CAV_FP']['mean_R']:.3f},v={ms['CD_CAV_FP']['viol_250']}) "
                   f"ExhVFM={ms['Exh_VFM']['mean_S']:.3f}", flush=True)
-    results["audit3_continuous_bounded_loss"] = a3
+    results["exp3_continuous_bounded_loss"] = a3
     results["wall_sec"] = round(time.perf_counter() - t0, 1)
 
-    out_p = Path("${VOC_SEG_DATA_ROOT:-./data}/runs/round6_cpu_audits_dyt.json")
+    out_p = Path("${VOC_SEG_DATA_ROOT:-./data}/runs/extended_cpu_eval.json")
     out_p.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"\nSAVED {out_p} in {results['wall_sec']:.1f}s!", flush=True)
 

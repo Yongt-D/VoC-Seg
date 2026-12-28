@@ -6,9 +6,9 @@ correlated multi-cluster segmentation probability maps:
      boundary cancellation from coherent single-sign bias blobs.
   2. Fréchet-coherent 4-state controller (S4-MLP & unweighted 4-state ExtraTrees)
      achieving exact 0.0% Fréchet violations.
-  3. Convex-dual expected-hinge routing (CD-CAV) with zero-parameter D_fit-only
+  3. Expected-hinge routing (CD-CAV) with D_fit-fitted
      Self-Consistent Fixed-Point LTT (FP-LTT) and multi-action dual bisection.
-  4. Linearized pooled-risk Block-Betting LTT (Proposition 5) certifying both
+  4. Linearized pooled-risk Block-Betting LTT (Proposition 3) certifying both
      binary contracts and continuous bounded losses on unseen clusters.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ from voc_seg import (
 
 
 def main() -> None:
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(42)
 
     print("=== 1. Signed-Measure Error Geometry (Prop. 1 / Eq. (7)) ===")
     # Scene A: Balanced FP/FN boundary cancellation -> low net bias B_c, high unsigned mass U_c
@@ -80,7 +80,7 @@ def main() -> None:
     viol_et = compute_frechet_violations(pred_et["p_mask"], pred_et["p_area"], pred_et["p_joint"])
     print(f"  4-State ExtraTrees Fréchet violations: {viol_et['any_viol_rate']*100:.2f}%")
 
-    print("\n=== 3. Fit-Locked FP-LTT & Multi-Action CD-CAV Bisection ===")
+    print("\n=== 3. Fit-Set FP-LTT & Multi-Action CD-CAV Bisection ===")
     # Correlated cluster data: B_fit=60 fit clusters, B_cal=100 cal clusters, B_test=100 test clusters
     def synth_clusters(n_clusters: int, m_size: int, seed_val: int):
         r = np.random.default_rng(seed_val)
@@ -104,7 +104,7 @@ def main() -> None:
         p0_f, y0_f, p1_f, y1_f, mu1_f, sig1_f, cid_f,
         b_cal=150, q_esc=0.30, alpha=0.10, delta=0.05, n_boot=60, seed=7,
     )
-    print(f"  Fit-locked FP-LTT tau_route = {tau_fp:.3f} (D_fit self-cert rate = {self_cert*100:.1f}%)")
+    print(f"  Fit-set FP-LTT tau_route = {tau_fp:.3f} (D_fit self-cert rate = {self_cert*100:.1f}%)")
 
     # 3-action pool: Stay (0 ms), Mid-Tier (5 ms), VFM (20 ms), budget_esc = 6.0 ms
     mu_pool_f = np.stack([p0_f, np.clip(0.5 * (p0_f + mu1_f), 0.01, 0.99), mu1_f], axis=1)
@@ -131,7 +131,7 @@ def main() -> None:
     acc_t = s_t >= cert.tau_hat
     emp_s = float(np.mean(acc_t * y_t))
     emp_r = float(np.mean(1.0 - y_t[acc_t])) if np.any(acc_t) else 0.0
-    print(f"  Binary Prop. 5 LTT (alpha=0.10, delta=0.05): tau_hat={cert.tau_hat:.3f}, Test S={emp_s:.3f}, Test R={emp_r:.3f}, Esc={esc_t*100:.1f}%")
+    print(f"  Binary Prop. 3 LTT (alpha=0.10, delta=0.05): tau_hat={cert.tau_hat:.3f}, Test S={emp_s:.3f}, Test R={emp_r:.3f}, Esc={esc_t*100:.1f}%")
 
     # Continuous bounded loss generalization E[l_pi | Acc] <= 0.15
     cont_loss_c = np.clip((1.0 - y_c) * rng.uniform(0.35, 0.95, size=len(y_c)) + y_c * rng.uniform(0.0, 0.12, size=len(y_c)), 0.0, 1.0)

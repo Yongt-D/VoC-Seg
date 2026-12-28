@@ -1,4 +1,4 @@
-"""Unit tests verifying P0/P1/P2 theoretical invariants and algorithmic helpers (CPU-only):
+"""Unit tests verifying core theoretical invariants and algorithmic helpers (CPU-only):
 1. `decompose_cascade_yield_rigorous`:
    - Exact Shapley additivity `shapley_delta_S_esc + shapley_delta_S_thr == delta_S_total`
    - Zero escalation credit (`delta_S_esc_at_tau_casc == 0`) when escalating scenes that ALREADY
@@ -11,7 +11,7 @@
    - Shows that a shared threshold `tau*` is Bayes-optimal across actions `a in {0, 1}` iff scores
      equal calibrated posteriors `p_a = P(Y_a=1 | s_a)`, and fails under uncalibrated monotone
      score warps `f(p_1) = p_1^2`.
-4. `Proposition 2` Finite-Grid (`G=64`) Measure-Topology Orthogonality:
+4. `Supplementary Section S2` Finite-Grid (`G=64`) Measure-Topology Orthogonality:
    - Verifies exact zero area error (`Delta A == 0`), exact pixelwise entropy invariance, and
      monotone linear `TV(chi)` growth across `K` swapped FP/FN components on `64x64`.
 """

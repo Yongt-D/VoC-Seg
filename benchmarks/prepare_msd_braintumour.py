@@ -1,4 +1,4 @@
-"""Step 1B: Zero-Leakage MSD Task01_BrainTumour (484-Patient 3D Multi-Modal MRI) Pool & Cache.
+"""MSD Task01_BrainTumour (484-Patient 3D Multi-Modal MRI) Multi-Tier Pool & Feature Cache.
 
 Features a self-contained, zero-dependency IEEE NIfTI-1 `.nii.gz` reader (extracting exact
 3D/4D Fortran-ordered voxel arrays AND header millimeter spacing `pixdim[1..3]`).

@@ -789,7 +789,7 @@ def l2d_three_action_scores(
 
 
 # =============================================================================
-# Phase 2 Extensions: Empirical KKT Dual Solver & Spatial-Block LTT Calibration
+# Empirical KKT Dual Solver & Spatial-Block LTT Calibration
 # =============================================================================
 
 def solve_empirical_kkt_tau(
@@ -1422,8 +1422,8 @@ def calibrate_kish_ess_ltt(
 
 
 # =============================================================================
-# Phase 5 Extensions: Boundary-Band, Risk-Aware Cascade (Trust-or-Escalate),
-#                     and Fitting-Fold Expected Calibrated Threshold Router
+# Boundary-Band, Risk-Aware Cascade (Trust-or-Escalate),
+# and Fitting-Fold Expected Calibrated Threshold Router
 # =============================================================================
 
 def boundary_band_scores(

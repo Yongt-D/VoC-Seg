@@ -1330,7 +1330,7 @@ def test_ltt_fixed_sequence_and_holm_strict_fwer_all_null() -> None:
         ltt_fixed_sequence_threshold,
     )
 
-    rng = np.random.default_rng(202612)
+    rng = np.random.default_rng(42)
     alpha = 0.10
     delta = 0.20
     true_err = 0.15  # strictly > alpha at EVERY threshold!

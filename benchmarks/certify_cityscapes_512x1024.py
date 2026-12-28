@@ -1,6 +1,6 @@
-"""Round-6 CPU Certification Audit on Newly Cached Cityscapes 512x1024 Pair.
+"""CPU Certification Evaluation on Cached Cityscapes 512x1024 Pair.
 
-Runs zero-leakage error-detection AUROC, 130-block multi-city audit (B_cal=95, 250 splits),
+Runs error-detection AUROC, 130-block multi-city evaluation (B_cal=95, 250 splits),
 strict 4-city calibration (66 cal blocks -> 64 test blocks), yield-latency chord speedup, and
 continuous bounded-loss risk control on the 512x1024 SegNetLite -> DINOv3-ViT-L-HALoRA pair.
 """
@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 sys.path.insert(0, "${VOC_SEG_DATA_ROOT:-./data}/src")
 sys.path.insert(0, "${VOC_SEG_DATA_ROOT:-./data}/scripts")
 
-import run_round6_cpu_audits_dyt as r6
+import eval_domain_specialist_and_cont_loss as ext_eval
 
 
 def load_cs512(work_dir: Path, meta_json: Path) -> Dict[str, Any]:
@@ -54,7 +54,7 @@ def eval_strict_4city(
     cal_idx = [np.where(blk_cal == b)[0] for b in uc]
     m_max = float(max(len(ix) for ix in cal_idx))
 
-    fp = r6.compute_fpltt_tau_on_fit(
+    fp = ext_eval.compute_fpltt_tau_on_fit(
         pr["p0_oof"], pr["mu_f"], pr["sig_f"], pr["p1_oof"], pr["y0_f"], pr["y1_f"],
         blk_fit, b_cal=len(uc), alpha=alpha, delta=delta, esc_q=esc_q,
     )
@@ -63,12 +63,12 @@ def eval_strict_4city(
         "Init_Only": None,
         "Exh_VFM": "ALL",
         "AccGain": (pr["mu_f"] - pr["p0_oof"], pr["mu_c"] - pr["p0_c"], pr["mu_t"] - pr["p0_t"]),
-        "CSD": (r6.l2d_three_action_scores(pr["p0_oof"], pr["mu_f"], alpha=alpha, cost_penalty=0.04)[0],
-                r6.l2d_three_action_scores(pr["p0_c"], pr["mu_c"], alpha=alpha, cost_penalty=0.04)[0],
-                r6.l2d_three_action_scores(pr["p0_t"], pr["mu_t"], alpha=alpha, cost_penalty=0.04)[0]),
-        "CD_CAV_FP": (r6.expected_hinge_gaussian(pr["mu_f"], pr["sig_f"], tau_fp) - r6.certifiable_hinge(pr["p0_oof"], tau_fp),
-                      r6.expected_hinge_gaussian(pr["mu_c"], pr["sig_c"], tau_fp) - r6.certifiable_hinge(pr["p0_c"], tau_fp),
-                      r6.expected_hinge_gaussian(pr["mu_t"], pr["sig_t"], tau_fp) - r6.certifiable_hinge(pr["p0_t"], tau_fp)),
+        "CSD": (ext_eval.l2d_three_action_scores(pr["p0_oof"], pr["mu_f"], alpha=alpha, cost_penalty=0.04)[0],
+                ext_eval.l2d_three_action_scores(pr["p0_c"], pr["mu_c"], alpha=alpha, cost_penalty=0.04)[0],
+                ext_eval.l2d_three_action_scores(pr["p0_t"], pr["mu_t"], alpha=alpha, cost_penalty=0.04)[0]),
+        "CD_CAV_FP": (ext_eval.expected_hinge_gaussian(pr["mu_f"], pr["sig_f"], tau_fp) - ext_eval.certifiable_hinge(pr["p0_oof"], tau_fp),
+                      ext_eval.expected_hinge_gaussian(pr["mu_c"], pr["sig_c"], tau_fp) - ext_eval.certifiable_hinge(pr["p0_c"], tau_fp),
+                      ext_eval.expected_hinge_gaussian(pr["mu_t"], pr["sig_t"], tau_fp) - ext_eval.certifiable_hinge(pr["p0_t"], tau_fp)),
     }
     out = {}
     for rn, spec in routers.items():
@@ -89,7 +89,7 @@ def eval_strict_4city(
             sdc, ydc = np.where(ec, pr["p1_c"], pr["p0_c"]), np.where(ec, pr["y1_c"], pr["y0_c"])
             sdt, ydt = np.where(et, pr["p1_t"], pr["p0_t"]), np.where(et, pr["y1_t"], pr["y0_t"])
             esc_te = float(np.mean(et))
-        gr = r6.select_fit_locked_wb_grid(fsc, n_cal_blocks=len(uc), alpha=alpha, delta=delta)
+        gr = ext_eval.select_fit_locked_wb_grid(fsc, n_cal_blocks=len(uc), alpha=alpha, delta=delta)
         nb = np.zeros((len(uc), len(gr)))
         eb = np.zeros((len(uc), len(gr)))
         for bi, ix in enumerate(cal_idx):
@@ -97,7 +97,7 @@ def eval_strict_4city(
                 ac = sdc[ix] >= tv
                 nb[bi, gi] = float(np.sum(ac))
                 eb[bi, gi] = float(np.sum(ac & (ydc[ix] == 0)))
-        tc = r6.fast_wb_calibrate(nb, eb, gr, alpha, delta, m_max)
+        tc = ext_eval.fast_wb_calibrate(nb, eb, gr, alpha, delta, m_max)
         ac_t = sdt >= tc
         na = int(np.sum(ac_t))
         sv = float(np.mean(ac_t & (ydt == 1))) if na > 0 else 0.0
@@ -134,14 +134,14 @@ def main() -> None:
                 "mom36_auroc": round(float(roc_auc_score(yt, c_mom.predict_proba(md["test"]["moments36"])[:, 1])), 4),
             }
 
-    # 2. 130-block multi-city audit (B_cal=95, alpha=delta=0.10, 250 splits) & strict 4-city audit
+    # 2. 130-block multi-city evaluation (B_cal=95, alpha=delta=0.10, 250 splits) & strict 4-city calibration
     cert_out = {}
     for task_tag, yk in (("T_mask_nom", "Y_mask"), ("T_mask_strict", "Y_mask_strict"), ("T_area", "Y_area")):
         cert_out[task_tag] = {}
         for cal_mode in ("balanced_raw", "unweighted_none"):
-            pr = r6.build_pair_predictions(d0, d1, blk_fit, yk, feat_key="mom_full", cal_mode=cal_mode)
-            r20 = r6.run_pair_methods(pr, blk_fit, blk_u, b_cal=95, alpha=0.10, delta=0.10, esc_q=0.20)
-            r30 = r6.run_pair_methods(pr, blk_fit, blk_u, b_cal=95, alpha=0.10, delta=0.10, esc_q=0.30)
+            pr = ext_eval.build_pair_predictions(d0, d1, blk_fit, yk, feat_key="mom_full", cal_mode=cal_mode)
+            r20 = ext_eval.run_pair_methods(pr, blk_fit, blk_u, b_cal=95, alpha=0.10, delta=0.10, esc_q=0.20)
+            r30 = ext_eval.run_pair_methods(pr, blk_fit, blk_u, b_cal=95, alpha=0.10, delta=0.10, esc_q=0.30)
             s4_10 = eval_strict_4city(pr, blk_fit, blk_cal, alpha=0.10, delta=0.10, esc_q=0.20)
             s4_12 = eval_strict_4city(pr, blk_fit, blk_cal, alpha=0.12, delta=0.15, esc_q=0.20)
             cert_out[task_tag][cal_mode] = {
@@ -161,7 +161,7 @@ def main() -> None:
     def cs_l_mask(sp_d):
         return np.clip(1.0 - 0.5 * (sp_d["macro_iou"] + sp_d["safety_iou"]), 0.0, 1.0).astype(np.float64)
 
-    cont_out = r6.run_continuous_loss_audit(
+    cont_out = ext_eval.run_continuous_loss_audit(
         "CS512_SegNet_DINO_cont_mask", d0, d1, blk_fit, blk_u, cs_l_mask,
         b_cal=95, alphas=[0.18, 0.22], delta=0.10,
     )
@@ -173,7 +173,7 @@ def main() -> None:
         "continuous_loss_512": cont_out,
         "wall_sec": round(time.perf_counter() - t0, 1),
     }
-    out_p = work_dir / "round6_cs512_cert_results.json"
+    out_p = work_dir / "cs512_cert_results.json"
     out_p.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\nSAVED {out_p} in {out['wall_sec']:.1f}s!", flush=True)
 

@@ -1,4 +1,4 @@
-"""Round-6 GPU Audit: High-Resolution Cityscapes 512x1024 Pair Certification.
+"""High-Resolution Cityscapes 512x1024 Pair Training & Feature Caching.
 
 Trains (warm-started from 256x512 checkpoints on the exact same 12 seg_train cities, 1,956 scenes)
 and caches two tiers natively at 512x1024 (4x pixels of 256x512):
@@ -8,7 +8,7 @@ and caches two tiers natively at 512x1024 (4x pixels of 256x512):
 Strictly preserves the city-disjoint 4-way split (12 train / 2 fit / 4 cal / 3 test = 1956/507/512/500),
 extracts online Legacy-14 and 36d Signed-Measure Moments (incl. Safety & Drivable super-groups),
 records exact RTX 3090 single-scene latencies, and caches all continuous + binary GT metrics
-into ${VOC_SEG_DATA_ROOT:-./data}/runs/cityscapes_512x1024/ for zero-leakage LTT certification.
+into ${VOC_SEG_DATA_ROOT:-./data}/runs/cityscapes_512x1024/ for downstream LTT certification.
 """
 from __future__ import annotations
 

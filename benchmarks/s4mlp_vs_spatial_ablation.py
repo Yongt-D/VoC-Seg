@@ -48,8 +48,8 @@ from run_tpami_cd_cav_benchmark import (
     load_model_cache,
 )
 
-RUNS = ROOT / "remote_backup_30007" / "rs_risk_agent_exp" / "runs"
-OUT_DIR = ROOT / "results" / "benchmark_audits"
+RUNS = Path(os.environ.get("VOC_SEG_DATA_ROOT", str(ROOT / "data"))) / "runs"
+OUT_DIR = ROOT / "results" / "ablations"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -212,7 +212,7 @@ def main() -> None:
     orthos_u = np.concatenate([d_dino["groups_v"][cal_i], d_dino["groups_t"]])
     uniq_os = np.unique(orthos_u)
     os_ix = [np.where(orthos_u == o)[0] for o in uniq_os]
-    rng = np.random.default_rng(202630)
+    rng = np.random.default_rng(42)
     perms = [rng.permutation(len(uniq_os)) for _ in range(100)]
 
     variants = [

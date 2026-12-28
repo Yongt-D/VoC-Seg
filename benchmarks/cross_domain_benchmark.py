@@ -626,7 +626,7 @@ def evaluate_domain(
                                         eb_m[bi, gi] = float(np.sum(ac_b & (yb_i == 0)))
                                 pre_b[rn] = (gr, sdu, ydu, nb_m, eb_m, eu)
 
-                            rng_b = np.random.default_rng(202608)
+                            rng_b = np.random.default_rng(100)
                             n_sp = 250
                             b_stats = {rn: {"S": [], "R": [], "viol": 0} for rn in unseen_router_cache}
                             for _ in range(n_sp):

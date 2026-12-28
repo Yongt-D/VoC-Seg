@@ -1,0 +1,71 @@
+cff-version: 1.2.0
+title: "VoC-Seg: The Value of Computation for Risk-Controlled Image Segmentation"
+message: "If you use this software or methodology in your research, please cite our paper and software archive."
+type: software
+version: "1.0.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/Yongt-D/VoC-Seg"
+url: "https://github.com/Yongt-D/VoC-Seg"
+abstract: >-
+  VoC-Seg is a model-agnostic risk-controlled segmentation cascade over frozen
+  fast, distilled, and heavy pools without retraining. It combines
+  sign-preserving 2D/3D and per-class block moments with a coherent four-state
+  head, unified nonparametric expected-hinge routing derived via Lagrangian
+  duality for binary and skewed continuous losses with optional online burst
+  control, and cluster-valid Learn-Then-Test betting.
+keywords:
+  - Image segmentation
+  - Selective risk control
+  - Model cascades
+  - Value of computation
+  - Spatial and cluster calibration
+  - Vision foundation models
+authors:
+  - family-names: Deng
+    given-names: Yongtao
+    email: d240201009@stu.cqupt.edu.cn
+    affiliation: "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications"
+    orcid: "https://orcid.org/0000-0001-6423-885X"
+  - family-names: Lei
+    given-names: Dajiang
+    email: leidj@cqupt.edu.cn
+    affiliation: "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications"
+    orcid: "https://orcid.org/0000-0002-7482-6417"
+  - family-names: Zhang
+    given-names: Liping
+    email: zhanglp@cqupt.edu.cn
+    affiliation: "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications"
+    orcid: "https://orcid.org/0000-0002-3045-3073"
+  - family-names: Li
+    given-names: Jiaxin
+    email: lijiaxin203@mails.ucas.ac.cn
+    affiliation: "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications"
+    orcid: "https://orcid.org/0000-0002-1237-542X"
+  - family-names: Li
+    given-names: Weisheng
+    email: liws@cqupt.edu.cn
+    affiliation: "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications"
+    orcid: "https://orcid.org/0000-0002-9033-8245"
+preferred-citation:
+  type: article
+  title: "The Value of Computation for Risk-Controlled Image Segmentation"
+  authors:
+    - family-names: Deng
+      given-names: Yongtao
+      orcid: "https://orcid.org/0000-0001-6423-885X"
+    - family-names: Lei
+      given-names: Dajiang
+      orcid: "https://orcid.org/0000-0002-7482-6417"
+    - family-names: Zhang
+      given-names: Liping
+      orcid: "https://orcid.org/0000-0002-3045-3073"
+    - family-names: Li
+      given-names: Jiaxin
+      orcid: "https://orcid.org/0000-0002-1237-542X"
+    - family-names: Li
+      given-names: Weisheng
+      orcid: "https://orcid.org/0000-0002-9033-8245"
+  journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence (Submitted)"
+  year: 2026
+  url: "https://github.com/Yongt-D/VoC-Seg"

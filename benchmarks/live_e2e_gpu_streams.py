@@ -1,4 +1,4 @@
-"""Major Comment 1 (Part B): Real Uncached bs=1 Live End-to-End GPU Streaming Audit on RTX 2080 Ti.
+"""Uncached bs=1 Live End-to-End GPU Streaming Benchmark on RTX 2080 Ti.
 
 Compares side-by-side on the EXACT SAME RTX 2080 Ti (FP16 AMP, bs=1, uncached, synchronized):
   1. Exhaustive 311M DINOv3-ViT-L-HALoRA + LTT
@@ -439,7 +439,7 @@ def run_multiclass_live_comparison(
     fallback_ad: Tuple[float, float] | None = None,
 ) -> Dict[str, Any]:
     """Run FULL matched 2080 Ti uncached bs=1 live streaming: Exhaustive VFM vs Fast m0 vs Eager-36d vs Compiled F2-Lite."""
-    print(f"\n=== Live E2E Streaming Audit: {tag} (task={task_idx}, esc={target_esc:.0%}) ===", flush=True)
+    print(f"\n=== Live E2E Streaming Benchmark: {tag} (task={task_idx}, esc={target_esc:.0%}) ===", flush=True)
     splits_meta = json.loads((cache_dir / "splits_meta.json").read_text(encoding="utf-8"))
     blk_fit = np.array([str(r[block_key]) for r in splits_meta["val_fit"]])
     blk_cal = np.array([str(r[block_key]) for r in splits_meta["val_cal"]])
@@ -523,7 +523,7 @@ def run_multiclass_live_comparison(
     # Also run 200-split multi-split Block-Betting LTT parity across val_cal + test (exact Table IV-A protocol!)
     blk_u = np.concatenate([blk_cal, blk_te])
     uniq_u = np.array(sorted(set(blk_u.tolist())))
-    rng_sp = np.random.default_rng(202612)
+    rng_sp = np.random.default_rng(42)
     perms = [rng_sp.permutation(len(uniq_u)) for _ in range(200)]
 
     def _multisplit_eval(p_fit_ref, s_u, y_u):

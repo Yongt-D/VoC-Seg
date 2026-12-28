@@ -1,4 +1,4 @@
-"""Major Comment 1 (Part A): Matched RTX 2080 Ti Stage-1 Fusion & Native-HD Wall-Clock Audit.
+"""Single-GPU Stage-1 Operator Fusion & Native-HD Wall-Clock Micro-Benchmark (RTX 2080 Ti).
 
 Runs strictly on a single idle GPU (RTX 2080 Ti, FP16 AMP for backbones) with zero cross-GPU mixing:
   1. Binary Aerial Stage-1 Moments (512x512 Inria & 1024x1024):

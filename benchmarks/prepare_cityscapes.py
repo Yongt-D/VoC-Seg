@@ -1,4 +1,4 @@
-"""Step 1A: Zero-Leakage Cityscapes (19-Class Urban Autonomous Driving) Multi-Tier Model Pool & Cache.
+"""Cityscapes (19-Class Urban Autonomous Driving) Multi-Tier Model Pool & Feature Cache.
 
 Prepares a strictly city- and street-sequence-disjoint 4-way split across all 21 labeled
 Cityscapes cities (3,475 scenes at 256x512, 1:2 native aspect ratio):

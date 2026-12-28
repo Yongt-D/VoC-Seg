@@ -1,0 +1,47 @@
+{
+  "title": "VoC-Seg: The Value of Computation for Risk-Controlled Image Segmentation",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "description": "Official reference implementation of VoC-Seg (The Value of Computation for Risk-Controlled Image Segmentation): a model-agnostic risk-controlled cascade over frozen fast, distilled, and heavy segmentation pools without retraining. VoC-Seg combines sign-preserving 2D/3D and per-class block moments with a Fréchet-coherent four-state head, unified nonparametric expected-hinge routing derived via Lagrangian duality (covering binary and skewed continuous losses with optional online burst control), and cluster-valid Learn-Then-Test excess-risk betting.",
+  "creators": [
+    {
+      "name": "Deng, Yongtao",
+      "affiliation": "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications, Chongqing, China",
+      "orcid": "0000-0001-6423-885X"
+    },
+    {
+      "name": "Lei, Dajiang",
+      "affiliation": "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications, Chongqing, China",
+      "orcid": "0000-0002-7482-6417"
+    },
+    {
+      "name": "Zhang, Liping",
+      "affiliation": "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications, Chongqing, China",
+      "orcid": "0000-0002-3045-3073"
+    },
+    {
+      "name": "Li, Jiaxin",
+      "affiliation": "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications, Chongqing, China",
+      "orcid": "0000-0002-1237-542X"
+    },
+    {
+      "name": "Li, Weisheng",
+      "affiliation": "School of Computer Science and Technology & Chongqing Key Laboratory of Image Cognition, Chongqing University of Posts and Telecommunications, Chongqing, China",
+      "orcid": "0000-0002-9033-8245"
+    }
+  ],
+  "keywords": [
+    "Image segmentation",
+    "Selective risk control",
+    "Model cascades",
+    "Value of computation",
+    "Spatial and cluster calibration",
+    "Vision foundation models",
+    "Learn-Then-Test"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "notes": "Supported in part by the National Natural Science Foundation of China under Grants 62576061 and 62676060, the General Program of Chongqing Municipal Natural Science Foundation under Grant CSTB2025NSCQ-GPX1259, the Science and Technology Research Program of Chongqing Municipal Education Commission under Grants KJQN202500635 and KJZD-K202400604, the Chongqing Graduate Student Research Innovation Project under Grant CYB260260, and the Doctoral Research Fund of Chongqing University of Posts and Telecommunications under Grant A2023-01. Corresponding author: Liping Zhang (zhanglp@cqupt.edu.cn)."
+}

@@ -1,6 +1,6 @@
-"""Local Pure-CPU Round-6 Audit: Continuous Bounded-Loss Selective Risk Control on Inria Aerial.
+"""Continuous Bounded-Loss Selective Risk Control on Inria Aerial.
 
-Evaluates the exact continuous-loss generalization of Theorem 1 & Proposition 5 on Inria Aerial
+Evaluates the continuous-loss generalization of Theorem 1 & Proposition 3 on Inria Aerial
 (SegNet -> DINOv3-HALoRA and DeepLabV3+ -> DINOv3-HALoRA, 47d signed-measure moments):
   - Continuous mask loss : l_mask = 1 - IoU_fg (empty tiles: min(1, |dA_m2| / 100)) in [0, 1]
   - Continuous area loss : l_area = min(1, |dA_m2| / (250 + 0.50 * A_gt_est)) in [0, 1]
@@ -41,10 +41,10 @@ from rs_risk_agent.convex_dual_policy import (
     select_fit_locked_wb_grid,
 )
 
-BACKUP = ROOT / "remote_backup_30007" / "rs_risk_agent_exp" / "runs"
+BACKUP = Path(os.environ.get("VOC_SEG_DATA_ROOT", str(ROOT / "data"))) / "runs"
 VAL_DIR = BACKUP / "tpami_val_cache" / "inria_val"
 TEST_DIR = BACKUP / "m2_test_cache" / "inria_test"
-OUT_JSON = ROOT / "results" / "benchmark_audits" / "round6_inria_cont_loss.json"
+OUT_JSON = ROOT / "results" / "inria_cont_loss.json"
 
 
 def extract_matrix(recs: List[dict], cols: List[str]) -> np.ndarray:
@@ -241,7 +241,7 @@ def eval_pair(m0_id: str, m1_id: str, all47: List[str]) -> Dict[str, Any]:
                         ac_b = sc_u[ix] >= tv
                         nb_b[bi, gi] = float(np.sum(ac_b))
                         eb_b[bi, gi] = float(np.sum(lu[ix][ac_b]))
-                rng = np.random.default_rng(202612)
+                rng = np.random.default_rng(42)
                 bs, bcov, br, bviol = [], [], [], 0
                 for _ in range(200):
                     perm = rng.permutation(len(uniq_ub))
@@ -281,7 +281,7 @@ def main() -> None:
     res["wall_sec"] = round(time.perf_counter() - t0, 1)
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(res, indent=2), encoding="utf-8")
-    print(f"DONE Inria Continuous Bounded-Loss Audit in {res['wall_sec']:.1f}s -> {OUT_JSON}")
+    print(f"DONE Inria Continuous Bounded-Loss Evaluation in {res['wall_sec']:.1f}s -> {OUT_JSON}")
     for pk, pv in res.items():
         if pk == "wall_sec":
             continue

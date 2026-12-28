@@ -1,19 +1,20 @@
-"""Experiment C: Proposition 5 M_max Heterogeneity Sensitivity & Betting Prior Sensitivity.
+"""Cluster-Size Heterogeneity & Betting-Prior Sensitivity (Proposition 3).
 
-Part C1: Cluster-size heterogeneity / M_max padding ratio M_max / m_bar in {1.0, 1.5, 2.0, 3.0}
-         holding mean cluster size m_bar=12.0, E[N_b]=6.0, rho=0.30, and true R_pooled in {0.05, 0.10, 0.12}
-         strictly identical (10,000 independent replicates, alpha=delta=0.10, B in {100, 200}).
-Part C2: Betting prior sensitivity across 5 exact valid e-value schemes:
-         1. Locked 2-pt default: w=(0.25, 0.75), f={0.85, 0.995}
-         2. Uniform 5-pt grid:   f={0.20, 0.40, 0.60, 0.80, 0.95}
-         3. Uniform 9-pt grid:   f={0.10, 0.20, ..., 0.90}
-         4. Conservative single: f=0.50
-         5. WSR aGRAPA (zero-tuning predictable plug-in Kelly bet, Waudby-Smith & Ramdas 2024)
-         Evaluated on both the 10,000-rep hierarchical simulation AND real WHU 164-block spatial splits!
+Part 1: Cluster-size heterogeneity / M_max padding ratio M_max / m_bar in {1.0, 1.5, 2.0, 3.0}
+        holding mean cluster size m_bar=12.0, E[N_b]=6.0, rho=0.30, and true R_pooled in {0.05, 0.10, 0.12}
+        identical (10,000 independent replicates, alpha=delta=0.10, B in {100, 200}).
+Part 2: Betting prior sensitivity across 5 valid e-value schemes:
+        1. Fixed 2-pt default:  w=(0.25, 0.75), f={0.85, 0.995}
+        2. Uniform 5-pt grid:   f={0.20, 0.40, 0.60, 0.80, 0.95}
+        3. Uniform 9-pt grid:   f={0.10, 0.20, ..., 0.90}
+        4. Conservative single: f=0.50
+        5. WSR aGRAPA (zero-tuning predictable plug-in Kelly bet, Waudby-Smith & Ramdas 2024)
+        Evaluated on both the 10,000-rep hierarchical simulation and WHU 164-block spatial splits.
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -39,8 +40,8 @@ from run_tpami_cd_cav_benchmark import (
     load_model_cache,
 )
 
-RUNS = ROOT / "remote_backup_30007" / "rs_risk_agent_exp" / "runs"
-OUT_DIR = ROOT / "results" / "benchmark_audits"
+RUNS = Path(os.environ.get("VOC_SEG_DATA_ROOT", str(ROOT / "data"))) / "runs"
+OUT_DIR = ROOT / "results" / "sensitivity"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -89,7 +90,7 @@ def eval_agrapa_evalue(diff: np.ndarray, alpha: float, c_cap: float = 0.95) -> n
     return np.exp(np.clip(log_e, -50.0, 50.0))
 
 
-def run_part_c1_mmax_sensitivity(n_reps: int = 10_000, seed: int = 20261204) -> Dict[str, Any]:
+def run_part_c1_mmax_sensitivity(n_reps: int = 10_000, seed: int = 101) -> Dict[str, Any]:
     rng = np.random.default_rng(seed)
     alpha, delta = 0.10, 0.10
     fracs = np.array([0.85, 0.995])
@@ -145,7 +146,7 @@ def run_part_c1_mmax_sensitivity(n_reps: int = 10_000, seed: int = 20261204) -> 
     return {"m_bar": 12.0, "c": 0.5, "rho": 0.30, "alpha": alpha, "delta": delta, "rows": rows}
 
 
-def run_part_c2_prior_sensitivity_sim(n_reps: int = 10_000, seed: int = 20261205) -> Dict[str, Any]:
+def run_part_c2_prior_sensitivity_sim(n_reps: int = 10_000, seed: int = 102) -> Dict[str, Any]:
     rng = np.random.default_rng(seed)
     alpha, delta = 0.10, 0.10
     m_max = 20
@@ -223,7 +224,7 @@ def run_part_c2_whu_real() -> Dict[str, Any]:
     xv_d = extract_feature_matrix(rv_d, ALL_MOMENT_KEYS)
     xt_d = extract_feature_matrix(rt_d, ALL_MOMENT_KEYS)
 
-    # WHU val split: 829 val_fit / 207 val_cal (exact same 80/20 contiguous split as run_phase5_review_revision.py)
+    # WHU val split: 829 val_fit / 207 val_cal (80/20 contiguous split)
     n_val = len(rv_d)
     n_fit = int(round(0.8 * n_val))
     fit_i = np.arange(0, n_fit)
@@ -288,7 +289,7 @@ def run_part_c2_whu_real() -> Dict[str, Any]:
                 nb_mat[bi, gi] = float(np.sum(ac))
                 eb_mat[bi, gi] = float(np.sum(ac & (y_u[sl] == 0)))
 
-        rng = np.random.default_rng(202655)
+        rng = np.random.default_rng(103)
         perms = [rng.permutation(n_blk) for _ in range(200)]
 
         out[m0] = {}

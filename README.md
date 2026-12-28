@@ -15,12 +15,12 @@ Official reference implementation for the manuscript:
 
 ## Overview
 
-Vision foundation models (VFMs) such as 311M-parameter DINOv3 ViT-L/16 backbones deliver strong dense segmentation accuracy, yet their inference latency precludes exhaustive deployment while compact networks fail silently under shift. **VoC-Seg** wraps any frozen pool of fast segmenters, verification routines (e.g., TTA), and foundation backbones in a four-step **Value-of-Computation (VoC)** cascade with finite-sample selective risk guarantees:
+Heavy vision foundation models and specialized 3D segmenters achieve strong accuracy but remain costly for exhaustive deployment, whereas lightweight networks fail unpredictably. **VoC-Seg** wraps arbitrary frozen fast, distilled, and heavy segmentation pools—without retraining backbone weights—in a four-step **Value-of-Computation (VoC)** cascade with finite-sample selective risk guarantees:
 
-1. **Signed-Measure Error Geometry (Prop. 1, Eq. (7))**: Multi-scale signed block-bias moments $M_{s,c}$ ($s \in \{4, 16, 64\}$) distinguish balanced FP/FN boundary cancellation from coherent single-sign measure bias across binary (`47d`) and multi-class (`36d`) scenes.
-2. **Fréchet-Coherent 4-State Controller**: Maps signed-measure moments onto the 4-state outcome simplex $\Delta^3$ (via lean neural `S4-MLP` with windowed H-Calibration or nonparametric unweighted `4-State ExtraTrees`), guaranteeing **0.0% cross-task Fréchet violations by construction**.
-3. **Convex-Dual Expected-Hinge Routing (`CD-CAV` & `FP-LTT`, Theorem 1)**: Replaces linear accuracy gain with closed-form Gaussian call-option expected-hinge routing under selective abstention threshold $\tau_{\mathrm{r}}$ (estimated strictly on $\mathcal{D}_{\text{fit}}$ via zero-parameter Self-Consistent Fixed-Point LTT or $\tau_0 = (1-\alpha)^2$, with dual bisection for $|\mathcal{A}| > 2$).
-4. **Cluster-Valid Pooled-Risk LTT Betting (Props. 4–5)**: Linearized cluster excess-risk betting ($W_b = E_b - \alpha N_b$) with a locked order-invariant 2-point WSR mixture certifies strict independent-unit risk (3D MRI patients, disjoint aerial orthophotos), fixed-block empirical audits (driving/aerial), and continuous bounded losses $\mathbb{E}[\ell_\pi \mid \mathrm{Acc}] \le \alpha_{\text{cont}}$.
+1. **Step 1 — Signed-Measure Error Geometry (Prop. 1)**: Multi-scale 2D/3D ($4^3/8^3/16^3$) and per-class vulnerable-road-user signed block-bias moments $M_{s,c}$ distinguish opposite-sign boundary cancellation from coherent area or volume bias.
+2. **Step 2 — Fréchet-Coherent 4-State Controller**: Maps signed moments onto the 4-state outcome simplex $\Delta^3$ (`4-State MLP` with windowed tail calibration or nonparametric unweighted `4-State ExtraTrees`), enforcing **0.0% cross-task Fréchet contradictions by construction** alongside aligned Stage-2 terminal scoring.
+3. **Step 3 — Unified Nonparametric Expected-Hinge Routing (Theorem 1)**: Derived via Lagrangian duality under selective abstention, prices post-escalation option surplus above the $\mathcal{D}_{\text{fit}}$-locked cutoff $\tau_{\text{route}}$ (with closed-form Gaussian integration as a special case), extending seamlessly to right-skewed continuous losses via WSR log-wealth scoring and causal online primal-dual + token-bucket burst control.
+4. **Step 4 — Cluster-Valid Pooled-Risk LTT Betting (Propositions 2–3)**: Linearized cluster excess-risk betting ($W_b = E_b - \alpha N_b$) certifies finite-sample binary and continuous risk across independent 3D MRI patients, correlated 2D scan slices, city-disjoint drive blocks, and aerial orthophotos/spatial blocks.
 
 <p align="center">
   <img src="assets/fig1_teaser.png" width="96%" alt="Motivation and VoC-Seg System Overview"/>
@@ -34,14 +34,14 @@ Vision foundation models (VFMs) such as 311M-parameter DINOv3 ViT-L/16 backbones
 
 ## Key Headline Results
 
-| Benchmark / Audit | Protocol | Key Outcome |
+| Benchmark | Protocol | Key Outcome |
 | :--- | :--- | :--- |
-| **Error Detection (26 Frozen Models, 5 Benchmarks)** | Multi-scale Signed-Measure Moments vs. Legacy-14 | **22/26 wins** (`+2.25 pp` mean, `+2.35 pp` median `T-area` AUROC) |
-| **Fréchet Coherence (`T-mask` / `T-area` / `joint`)** | 4-State Simplex Head (`S4-MLP` / `4-State ET`) | **0.0% violations** by construction (vs. `24%–72%` independent heads) |
-| **Strict Patient-Disjoint 3D MRI Certification** | MSD BrainTumour ($B_{\text{cal}}=125$, $\alpha=.10, \delta=.05$) | `CD-CAV` leads every deferral baseline (`+2.8 pp` mean over best); **2.10× faster** than exhaustive VFM at higher certified yield |
-| **High-Resolution Cityscapes ($512 \times 1024$)** | `SegNetLite -> DINOv3-L-HALoRA` ($19$-class val) | **2.87×** Full-36d speedup (`+39.5 pp` above chord); strict 4-city $(\alpha,\delta)=(.10,.10)$ certified $S = 0.666\,(R = 0.032)$ |
-| **Live Uncached $bs=1$ GPU Streaming** | Eager L40S / RTX 3090 & `torch.compile` RTX 2080 Ti | **1.87×–3.39×** eager (`70%–89%` VFM yield); up to **3.55×** lossless Full-36d compiled (**3.49×** native $1024 \times 2048$ HD) |
-| **Continuous Bounded-Loss Control** | $\mathbb{E}[\ell_\pi \mid \mathrm{Acc}] \le \alpha_{\text{cont}}$ (MSD & Inria) | Exact conditional loss control (`0/250` MSD violations; `+4.5–8.6 pp` yield gain over baselines) |
+| **Error Detection (26 2D + 4 Native 3D Models)** | Multi-scale 2D/3D & per-VRU Signed Moments vs. Unsigned-14 | **22/26 2D wins** (`+2.25 pp` mean), **15/16 native-3D wins** (`+1.3–4.7 pp` 3D vol.), **`+11.4–20.6 pp`** on VRU |
+| **Fréchet Coherence (`mask` / `area` / `joint`)** | 4-State Simplex Head (`4-State MLP` / `4-State ET`) | **0.0% violations** by construction (vs. `24.0%–52.4%` independent heads) |
+| **Cluster-Valid L2D & Spatial Scaling** | Native 3D MRI (`B=125`) & WHU 164-Block (strict $\delta=0.10$) | Outperforms `MS-2020`, `RS-L2D`, `Asym-L2D`, and shared-head routers across **6/6 native 3D** & **4/4 WHU** settings |
+| **Distilled & BF16 Single-Model Complementarity** | Cityscapes Full-HD strict safety $T_{\text{mask}}^*$ (RTX 3090 BF16) | Lifts `R50-KD` / `ViT-S-KD` certified yield by **`+7.4–16.6 pp`** at **`2.12×–4.99×`** BF16 speedup |
+| **Live Uncached $bs=1$ GPU Streaming** | RTX 2080 Ti (compiled), L40S (Inria), RTX 3090 (512/HD/3D MRI) | **`2.30×–4.59×`** mean speedup (`12.7×–32.3×` median on native 3D MRI; **`1.80×–2.29×`** burst reduction via Online-PD+TB) |
+| **Continuous Bounded-Loss Control** | $\mathbb{E}[\ell_\pi \mid d_\pi=1] \le \alpha_{\text{cont}}$ (Aerial, 3D MRI, Full-HD) | Distributional WSR routing lifts skewed continuous-loss yield by **`+7.6–49.1 pp`** with valid risk control |
 
 ---
 
@@ -59,13 +59,13 @@ pip install -e ".[dev]"
 
 ## Quickstart (Zero External Data Required)
 
-Run the end-to-end 4-step cascade demo (signed-measure moments → `S4-MLP` & `4-State ExtraTrees` → `FP-LTT` & multi-action `CD-CAV` bisection → binary & continuous-loss Block-Betting LTT + $\perp_{\mathrm{meta}}$ metadata safeguard):
+Run the end-to-end 4-step cascade demo (signed-measure moments → `4-State MLP` & `4-State ExtraTrees` → expected-hinge routing & multi-action dual bisection → binary & continuous-loss Block-Betting LTT + metadata safeguard):
 
 ```bash
 python examples/quickstart_voc_cascade.py
 ```
 
-Run the full unit test suite (Fréchet coherence, ground-truth isolation, VOI decomposition, LTT validity, PPI-Selective-LTT, PH-CS-Cascade, and public `voc_seg` API):
+Run the full unit test suite (Fréchet coherence, ground-truth isolation, VOI decomposition, LTT validity, and public `voc_seg` API):
 
 ```bash
 pytest -q
@@ -91,13 +91,13 @@ moments = extract_multiclass_moments(probs_m0, scales=(4, 16, 64))
 ctrl = FourStateExtraTrees(n_estimators=300, class_weight=None)
 ctrl.fit(X_fit, y_mask_fit, y_area_fit, p_action_oof=p1_oof_fit)
 
-# 3. Lock FP-LTT routing threshold strictly on D_fit OOF clusters
-tau_fp, self_cert = fit_locked_fp_ltt_threshold(
+# 3. Estimate fit-set routing cutoff strictly on D_fit OOF clusters
+tau_route, self_cert = fit_locked_fp_ltt_threshold(
     p0_oof, y0_fit, p1_oof, y1_fit, mu1_oof, sig1_oof, cluster_ids_fit,
     b_cal=125, q_esc=0.30, alpha=0.10, delta=0.05,
 )
 
-# 4. Certify terminal threshold via Proposition 5 pooled-risk Block-Betting LTT
+# 4. Certify terminal threshold via Proposition 3 pooled-risk Block-Betting LTT
 cert = block_betting_ltt(scores_cal, labels_cal, cluster_ids_cal, alpha=0.10, delta=0.05)
 ```
 
@@ -108,27 +108,16 @@ cert = block_betting_ltt(scores_cal, labels_cal, cluster_ids_cal, alpha=0.10, de
 ```text
 VoC-Seg/
 ├── assets/                   # High-resolution paper overview & architecture diagrams
-├── configs/                  # Frozen protocol specs (v1/v2) & resource templates
+├── configs/                  # Frozen protocol specs & resource templates
 ├── examples/
 │   └── quickstart_voc_cascade.py   # Runnable end-to-end 4-step VoC-Seg demo
 ├── src/
-│   ├── voc_seg/              # Public TPAMI API: moments, S4-MLP/ET, CD-CAV/FP-LTT, LTT betting
-│   └── rs_risk_agent/        # Full internal library (including C 2D cubical PH, PPI-LTT, PH-CS, adapters)
-├── benchmarks/               # Curated multi-domain reproduction & GPU streaming audit scripts
-│   ├── prepare_cityscapes.py
-│   ├── prepare_msd_braintumour.py
-│   ├── cross_domain_benchmark.py
-│   ├── compiled_stage1_microbench_and_hd.py
-│   ├── live_e2e_gpu_streams.py
-│   ├── train_cityscapes_512x1024.py
-│   ├── certify_cityscapes_512x1024.py
-│   ├── audit_strong_cnn_tree_scale_and_cont_loss.py
-│   ├── audit_inria_continuous_loss.py
-│   ├── prop5_block_betting_sensitivity.py
-│   ├── s4mlp_vs_spatial_ablation.py
-│   ├── cross_resolution_shift_guardrail.py
-│   └── dfc2020_multiclass_benchmark.py
-├── tests/                    # Automated verification & mathematical rigor tests
+│   ├── voc_seg/              # Public API: moments, 4-state heads, expected-hinge routing, LTT betting
+│   └── rs_risk_agent/        # Core library & domain adapters
+├── benchmarks/               # Curated multi-domain reproduction & GPU streaming scripts
+├── tests/                    # Automated unit tests for core properties and risk-control routines
+├── CITATION.cff              # Machine-readable citation metadata
+├── .zenodo.json              # Zenodo DOI archival metadata
 ├── LICENSE
 ├── pyproject.toml
 └── requirements.txt
@@ -139,11 +128,9 @@ VoC-Seg/
 ## Datasets & Checkpoints
 
 All experiments evaluate standard public benchmarks (configure dataset paths via environment variables `VOC_SEG_DATA_ROOT` / `VOC_SEG_WORK_DIR` or `configs/resources.example.yaml`):
-- **Autonomous Driving**: [Cityscapes](https://www.cityscapes-dataset.com/) ($256 \times 512$, $512 \times 1024$, and native $1024 \times 2048$ HD)
-- **Volumetric Medical MRI**: [Medical Segmentation Decathlon — Task01 BrainTumour](http://medicaldecathlon.com/)
+- **Autonomous Driving**: [Cityscapes](https://www.cityscapes-dataset.com/) ($256 \times 512$, $512 \times 1024$, and native Full-HD $1024 \times 2048$)
+- **Volumetric Medical MRI**: [Medical Segmentation Decathlon — Task01 BrainTumour](http://medicaldecathlon.com/) (2D slices and native 4-modality 3D volumes)
 - **Earth Observation**: [Inria Aerial Image Labeling](https://project.inria.fr/aerialimagelabeling/), [WHU Building](http://gpcv.whu.edu.cn/data/building_dataset.html), [Massachusetts Buildings](https://www.cs.toronto.edu/~vmnih/data/), and [IEEE GRSS DFC2020](https://ieee-dataport.org/competitions/2020-ieee-grss-data-fusion-contest)
-
-Pretrained controller checkpoints and exact split manifests will be published alongside the final camera-ready release.
 
 ---
 
